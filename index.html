@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>ระบบรีเช็คที่อยู่</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #e5ddd5;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+}
+
+.box {
+    width: 420px;
+    background: #fff;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 5px;
+    background: green;
+    color: white;
+    cursor: pointer;
+}
+
+.result {
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.correct { background: #d9fdd3; }
+.wrong { background: #ffcccc; }
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h3>📦 ตรวจสอบข้อมูลลูกค้า</h3>
+
+<input id="code" placeholder="รหัสลูกค้า เช่น A123">
+
+<select id="ship">
+    <option value="">เลือกขนส่ง</option>
+    <option value="EK">EK (รถ)</option>
+    <option value="SEA">SEA (เรือ)</option>
+    
+</select>
+
+<label><input type="checkbox" id="qc"> QC</label>
+<label><input type="checkbox" id="wood"> ตีลังไม้</label>
+
+<textarea id="address" rows="4" placeholder="กรอกที่อยู่"></textarea>
+
+<button onclick="checkData()">ตรวจสอบ</button>
+
+<div id="output"></div>
+</div>
+
+<script>
+function checkData() {
+    let code = document.getElementById("code").value.trim();
+    let ship = document.getElementById("ship").value;
+    let qc = document.getElementById("qc").checked;
+    let wood = document.getElementById("wood").checked;
+    let address = document.getElementById("address").value.trim();
+    let output = document.getElementById("output");
+
+    let validCode = code !== "";
+    let validShip = (ship === "EK" || ship === "SEA");
+    let validAddress = address !== "";
+
+    if (validCode && validShip && validAddress) {
+
+        let extra = ship;
+        if (qc) extra += "/C";
+        if (wood) extra += "/ตีลังไม้";
+        extra = "(" + extra + ")";
+
+        let formattedAddress = address.replace(/\n/g, "<br>");
+
+        output.innerHTML = `
+        <div class="result correct" id="resultText">
+
+📦 ข้อมูลสำหรับติดหน้ากล่อง
+
+รหัสลูกค้า: ${code}
+ขนส่ง: ${ship === "EK" ? "EK (รถ)" : "SEA (เรือ)"}
+
+QC: ${qc ? "มี" : "ไม่มี"}
+ไม้ลัง: ${wood ? "มี" : "ไม่มี"}
+
+------------------------
+
+收货地址：
+${formattedAddress}
+
+(泰国专线)
+VSP-${code}${extra}
+
+ 头麻烦一定要写在外 
+
+        </div>
+        `;
+    } else {
+        let msg = "";
+        if (!validCode) msg += "❌ กรุณากรอกรหัสลูกค้า\n";
+        if (!validShip) msg += "❌ เลือกขนส่ง EK หรือ SEA\n";
+        if (!validAddress) msg += "❌ กรอกที่อยู่\n";
+
+        output.innerHTML = `<div class="result wrong">${msg}</div>`;
+    }
+}
+
+// 📋 copy
+function copyText() {
+    let text = document.getElementById("output").innerText;
+    if (!text) return alert("ยังไม่มีข้อมูล");
+
+    navigator.clipboard.writeText(text);
+    alert("คัดลอกแล้ว ✅");
+}
+
+// 📱 ส่ง LINE
+function sendToLine() {
+    let text = document.getElementById("output").innerText;
+    if (!text) return alert("ยังไม่มีข้อมูล");
+
+    let url = "https://line.me/R/msg/text/?" + encodeURIComponent(text);
+    window.open(url, "_blank");
+}
+</script>
+
+</body>
+</html>
